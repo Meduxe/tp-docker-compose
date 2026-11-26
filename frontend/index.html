@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Frontend + Flask + MySQL</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f5f5f5;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 50%;
+            background: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Liste des utilisateurs</h1>
+    <table id="users-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="2">Chargement...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        fetch("http://localhost:5000/api/users")
+            .then(response => {
+                if (!response.ok) throw new Error("Erreur HTTP " + response.status);
+                return response.json();
+            })
+            .then(users => {
+                const tbody = document.querySelector("#users-table tbody");
+                tbody.innerHTML = "";
+
+                users.forEach(user => {
+                    const row = document.createElement("tr");
+                    const idCell = document.createElement("td");
+                    const nameCell = document.createElement("td");
+
+                    idCell.textContent = user.id;
+                    nameCell.textContent = user.name;
+
+                    row.append(idCell, nameCell);
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                document.querySelector("#users-table tbody").innerHTML =
+                    `<tr><td colspan="2">Erreur : ${error.message}</td></tr>`;
+            });
+    </script>
+</body>
+
+</html>
